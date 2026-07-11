@@ -1,0 +1,13 @@
+# Front Template (React)
+
+A Vite + React 19 front-end template: authentication, i18n (en/pt), dark mode, forms and a
+reference CRUD example, calling back-template-fastapi directly from the browser over CORS
+(pure client-side SPA, no server runtime).
+
+## Pages
+
+- /: overview
+- /login, /register, /forgot-password, /reset-password, /verify-email: auth flows
+- /account: change password, delete account (requires login)
+- /admin: admin-only users list (requires ADMIN role)
+- /notes: reference CRUD example (requires login)
