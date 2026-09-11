@@ -2,6 +2,8 @@ English | [Português](README.pt.md)
 
 # front-template-react
 
+[![CI](https://github.com/obrenoalvim/front-template-react/actions/workflows/ci.yml/badge.svg)](https://github.com/obrenoalvim/front-template-react/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Production-ready front-end template: Vite + React 19, TypeScript, Tailwind CSS v4, a copy-in UI kit, i18n, dark mode, forms, and a reference CRUD example. Calls [back-template-fastapi](https://github.com/obrenoalvim/back-template-fastapi) directly from the browser over CORS. Sibling of `front-template-angular`, `front-template-vue`, and `front-template-sveltekit`: same checklist, different stack and architecture tradeoffs.
 
 ## Contents
