@@ -36,7 +36,7 @@ export function Seo({
   useEffect(() => {
     document.title = title;
     const canonical = new URL(location.pathname, env.VITE_SITE_URL).toString();
-    const ogImage = image ?? `${env.VITE_SITE_URL}/og-default.png`;
+    const ogImage = image ? new URL(image, env.VITE_SITE_URL).toString() : undefined;
 
     setMeta('name', 'description', description);
     setCanonical(canonical);
@@ -44,11 +44,13 @@ export function Seo({
     setMeta('property', 'og:title', title);
     setMeta('property', 'og:description', description);
     setMeta('property', 'og:url', canonical);
-    setMeta('property', 'og:image', ogImage);
-    setMeta('name', 'twitter:card', 'summary_large_image');
+    setMeta('name', 'twitter:card', ogImage ? 'summary_large_image' : 'summary');
     setMeta('name', 'twitter:title', title);
     setMeta('name', 'twitter:description', description);
-    setMeta('name', 'twitter:image', ogImage);
+    if (ogImage) {
+      setMeta('property', 'og:image', ogImage);
+      setMeta('name', 'twitter:image', ogImage);
+    }
   }, [title, description, image, location.pathname]);
 
   return null;

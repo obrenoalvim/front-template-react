@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 import { apiFetch } from '../lib/api-client';
 import { useAuthStore } from '../store/auth-store';
 import { localizePath, localeFromPathname } from '../lib/locale';
@@ -10,6 +10,7 @@ type UserSummary = { id: string; email: string; role: string };
 
 export function Admin() {
   const { t } = useTranslation();
+  const location = useLocation();
   const user = useAuthStore((s) => s.user);
   const accessToken = useAuthStore((s) => s.accessToken);
 
