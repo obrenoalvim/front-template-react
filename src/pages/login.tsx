@@ -35,7 +35,7 @@ export function Login() {
       });
       setTokens(tokens);
       const redirectTo = searchParams.get('redirectTo');
-      navigate(redirectTo && redirectTo.startsWith('/') ? redirectTo : '/');
+      navigate(redirectTo && /^\/(?![/\\])/.test(redirectTo) ? redirectTo : '/');
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         toast.error(t('login_error_invalid_credentials'));

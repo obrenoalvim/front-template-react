@@ -26,7 +26,7 @@ test('creates, edits and deletes a note', async ({ page }) => {
 
   await page
     .getByRole('row', { name: new RegExp(title) })
-    .getByRole('button', { name: 'Save' })
+    .getByRole('button', { name: 'Edit note' })
     .click();
   await page.getByLabel('Title').fill(`${title} (edited)`);
   await page.getByRole('button', { name: 'Save' }).last().click();
