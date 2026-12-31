@@ -51,7 +51,12 @@ export function Account() {
   }
 
   async function handleDelete() {
-    await apiFetch('/account', { method: 'DELETE', accessToken });
+    try {
+      await apiFetch('/account', { method: 'DELETE', accessToken });
+    } catch {
+      toast.error(t('error_generic'));
+      return;
+    }
     setDeleteOpen(false);
     await logout();
   }

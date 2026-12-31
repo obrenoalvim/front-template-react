@@ -99,6 +99,10 @@ export function Notes() {
         <CardContent className="pt-6">
           {notesQuery.isPending ? (
             <p className="text-muted-foreground text-sm">…</p>
+          ) : notesQuery.isError ? (
+            <p role="alert" className="text-destructive text-sm">
+              {t('error_generic')}
+            </p>
           ) : rows.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t('notes_empty')}</p>
           ) : (
@@ -112,7 +116,7 @@ export function Notes() {
                     size="sm"
                     onClick={() => openEdit(notesQuery.data!.find((n) => n.id === row.id)!)}
                   >
-                    {t('notes_save')}
+                    {t('notes_edit')}
                   </Button>
                   <Button
                     variant="ghost"

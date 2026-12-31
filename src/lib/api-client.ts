@@ -24,8 +24,18 @@ type ApiFetchOptions = {
   accessToken?: string | null;
 };
 
+let refreshHandler: (() => Promise<string | null>) | null = null;
+
+export function setRefreshHandler(handler: typeof refreshHandler) {
+  refreshHandler = handler;
+}
+
 /** Single point of contact with back-template-fastapi. */
-export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  options: ApiFetchOptions = {},
+  isRetry = false,
+): Promise<T> {
   const { method = 'GET', body, accessToken } = options;
 
   const headers: Record<string, string> = {};
@@ -37,6 +47,11 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
+
+  if (response.status === 401 && accessToken && refreshHandler && !isRetry) {
+    const newToken = await refreshHandler();
+    if (newToken) return apiFetch<T>(path, { ...options, accessToken: newToken }, true);
+  }
 
   if (response.status === 204 || response.headers.get('content-length') === '0') {
     if (!response.ok) throw new ApiError(response.status, await safeErrorBody(response));

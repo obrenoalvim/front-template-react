@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { apiFetch, ApiError } from '../lib/api-client';
+import { apiFetch, ApiError, setRefreshHandler } from '../lib/api-client';
 import { decodeAccessToken } from '../lib/jwt';
 
 type User = { id: string; email: string; role: 'USER' | 'ADMIN' };
@@ -14,6 +14,8 @@ type AuthState = {
   logout: () => Promise<void>;
   refresh: () => Promise<boolean>;
 };
+
+let refreshing: Promise<boolean> | null = null;
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -43,22 +45,33 @@ export const useAuthStore = create<AuthState>()(
         set({ accessToken: null, refreshToken: null, user: null });
       },
 
-      refresh: async () => {
-        const { refreshToken } = get();
-        if (!refreshToken) return false;
-        try {
-          const tokens = await apiFetch<TokenResponse>('/auth/refresh', {
-            method: 'POST',
-            body: { refreshToken },
-          });
-          get().setTokens(tokens);
-          return true;
-        } catch (error) {
-          if (error instanceof ApiError) set({ accessToken: null, refreshToken: null, user: null });
-          return false;
-        }
+      refresh: () => {
+        refreshing ??= (async () => {
+          const { refreshToken } = get();
+          if (!refreshToken) return false;
+          try {
+            const tokens = await apiFetch<TokenResponse>('/auth/refresh', {
+              method: 'POST',
+              body: { refreshToken },
+            });
+            get().setTokens(tokens);
+            return true;
+          } catch (error) {
+            if (error instanceof ApiError)
+              set({ accessToken: null, refreshToken: null, user: null });
+            return false;
+          }
+        })().finally(() => {
+          refreshing = null;
+        });
+        return refreshing;
       },
     }),
     { name: 'auth-storage', partialize: (state) => ({ refreshToken: state.refreshToken }) },
   ),
 );
+
+setRefreshHandler(async () => {
+  const { refresh } = useAuthStore.getState();
+  return (await refresh()) ? useAuthStore.getState().accessToken : null;
+});
