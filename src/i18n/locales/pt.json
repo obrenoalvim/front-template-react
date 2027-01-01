@@ -83,6 +83,7 @@
   "validation_passwords_must_match": "As senhas devem ser iguais.",
 
   "error_generic": "Algo deu errado. Tente novamente.",
+  "retry": "Tentar de novo",
   "error_rate_limited": "Muitas tentativas. Aguarde um momento e tente novamente.",
   "error_unauthorized": "Você precisa entrar para continuar.",
   "error_forbidden": "Você não tem permissão para fazer isso.",

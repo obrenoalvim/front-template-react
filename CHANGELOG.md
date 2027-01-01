@@ -17,3 +17,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The notes page shows an error when the list fails to load, instead of saying there are no notes.
 - The button that edits a note says "Edit note" instead of "Save".
 - Failing to delete the account now shows an error.
+- A 500, 503 or 429 from the API while renewing the session no longer signs the user out; only 401 and 403 end it.
+- Tabs renew with the refresh token saved in localStorage, so a tab with an old token no longer signs the other tabs out.
+- When the API cannot be reached at start, the app shows an error with a "Try again" button instead of a blank page.
