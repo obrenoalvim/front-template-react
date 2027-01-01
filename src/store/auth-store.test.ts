@@ -59,4 +59,76 @@ describe('auth store refresh', () => {
     ).rejects.toMatchObject({ status: 401 });
     expect(calls).toBe(2);
   });
+
+  it('keeps the session and flags the failure when the API answers 503', async () => {
+    vi.stubGlobal('fetch', async () => new Response('{}', { status: 503 }));
+    useAuthStore.setState({ accessToken: null, refreshToken: 'first', user: null });
+
+    await expect(useAuthStore.getState().refresh()).resolves.toBe(false);
+
+    expect(useAuthStore.getState().refreshToken).toBe('first');
+    expect(useAuthStore.getState().refreshFailed).toBe(true);
+  });
+
+  it('ends the session when the refresh token is refused with 401', async () => {
+    vi.stubGlobal('fetch', async () => new Response('{}', { status: 401 }));
+    useAuthStore.setState({ accessToken: null, refreshToken: 'first', user: null });
+
+    await expect(useAuthStore.getState().refresh()).resolves.toBe(false);
+
+    expect(useAuthStore.getState().refreshToken).toBeNull();
+    expect(useAuthStore.getState().refreshFailed).toBe(false);
+  });
+
+  it('sends the newer refresh token saved by another tab', async () => {
+    let sent: string | undefined;
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      sent = JSON.parse(init.body as string).refreshToken;
+      return Response.json({ accessToken: accessToken(), refreshToken: 'next' });
+    });
+    useAuthStore.setState({ accessToken: null, refreshToken: 'old', user: null });
+    localStorage.setItem(
+      'auth-storage',
+      JSON.stringify({ state: { refreshToken: 'newer' }, version: 0 }),
+    );
+
+    await useAuthStore.getState().refresh();
+
+    expect(sent).toBe('newer');
+  });
+
+  it('tries again with the token another tab saved while this one was being refused', async () => {
+    const save = (refreshToken: string) =>
+      localStorage.setItem('auth-storage', JSON.stringify({ state: { refreshToken }, version: 0 }));
+    const sent: string[] = [];
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      const { refreshToken } = JSON.parse(init.body as string);
+      sent.push(refreshToken);
+      if (refreshToken === 'new')
+        return Response.json({ accessToken: accessToken(), refreshToken: 'newer' });
+      save('new');
+      return new Response('{}', { status: 401 });
+    });
+    useAuthStore.setState({ accessToken: null, refreshToken: 'old', user: null });
+
+    await expect(useAuthStore.getState().refresh()).resolves.toBe(true);
+
+    expect(sent).toEqual(['old', 'new']);
+    expect(useAuthStore.getState().refreshToken).toBe('newer');
+  });
+
+  it('ends the session without calling the API when another tab signed out', async () => {
+    const fetchSpy = vi.fn(async () => new Response('{}', { status: 401 }));
+    vi.stubGlobal('fetch', fetchSpy);
+    useAuthStore.setState({ accessToken: null, refreshToken: 'first', user: null });
+    localStorage.setItem(
+      'auth-storage',
+      JSON.stringify({ state: { refreshToken: null }, version: 0 }),
+    );
+
+    await expect(useAuthStore.getState().refresh()).resolves.toBe(false);
+
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().refreshToken).toBeNull();
+  });
 });
