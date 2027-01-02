@@ -12,8 +12,8 @@ export function SiteHeader() {
   const logout = useAuthStore((s) => s.logout);
 
   return (
-    <header className="border-border flex items-center justify-between gap-4 border-b p-3">
-      <nav className="flex items-center gap-4 text-sm">
+    <header className="border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b p-3">
+      <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <LocaleLink to="/" className="font-semibold">
           {t('app_name')}
         </LocaleLink>
@@ -27,7 +27,7 @@ export function SiteHeader() {
         )}
       </nav>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <LanguageSwitcher />
         <ThemeToggle />
         {user ? (

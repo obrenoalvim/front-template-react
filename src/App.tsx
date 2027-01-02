@@ -15,6 +15,7 @@ import { VerifyEmail } from './pages/verify-email';
 import { Account } from './pages/account';
 import { Admin } from './pages/admin';
 import { Notes } from './pages/notes';
+import { NotFound } from './pages/not-found';
 
 function routesFor(prefix: string) {
   return (
@@ -58,6 +59,7 @@ export default function App() {
       <Routes>
         {routesFor('')}
         {locales.filter((l) => l !== defaultLocale).map((l) => routesFor(`/${l}`))}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   );

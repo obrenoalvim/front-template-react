@@ -80,13 +80,15 @@ export function Notes() {
 
   const columns = [
     { key: 'title', label: t('notes_column_title'), sortable: true },
-    { key: 'updatedAt', label: t('notes_column_updated'), sortable: true },
+    {
+      key: 'updatedAt',
+      label: t('notes_column_updated'),
+      sortable: true,
+      format: (value: unknown) => new Date(value as string).toLocaleString(),
+    },
   ];
 
-  const rows = (notesQuery.data ?? []).map((note) => ({
-    ...note,
-    updatedAt: new Date(note.updatedAt).toLocaleString(),
-  }));
+  const rows = notesQuery.data ?? [];
 
   return (
     <div className="mx-auto max-w-3xl p-6">
@@ -100,9 +102,14 @@ export function Notes() {
           {notesQuery.isPending ? (
             <p className="text-muted-foreground text-sm">…</p>
           ) : notesQuery.isError ? (
-            <p role="alert" className="text-destructive text-sm">
-              {t('error_generic')}
-            </p>
+            <div className="flex items-center gap-3">
+              <p role="alert" className="text-destructive text-sm">
+                {t('error_generic')}
+              </p>
+              <Button variant="outline" size="sm" onClick={() => notesQuery.refetch()}>
+                {t('retry')}
+              </Button>
+            </div>
           ) : rows.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t('notes_empty')}</p>
           ) : (

@@ -77,6 +77,10 @@
   "notes_updated": "Note updated.",
   "notes_deleted": "Note deleted.",
 
+  "not_found_title": "Page not found",
+  "not_found_description": "The address may be wrong or the page may have moved.",
+  "not_found_home": "Back to home",
+
   "validation_required": "This field is required.",
   "validation_email": "Enter a valid email address.",
   "validation_min_length": "Must be at least {{min}} characters.",

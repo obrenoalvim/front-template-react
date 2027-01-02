@@ -22,3 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - When the API cannot be reached at start, the app shows an error with a "Try again" button instead of a blank page.
 - The table no longer goes blank when the last row of the last page is deleted; it shows the previous page instead.
 - Sortable table headers announce their sort order to screen readers through `aria-sort`.
+- The notes table sorts "Updated" by the real date, not by the formatted text, so 9 December comes before 10 December.
+- Text columns sort with locale rules, so "abacaxi" comes before "Zebra" and "água" before "zebra".
+- Unknown addresses, such as `/xyz` and `/pt/xyz`, show a "Page not found" page with a link back to home.
+- The admin page shows an error with a "Try again" button when the user list fails to load, instead of an empty table.
+- The notes page error has a "Try again" button next to it.
+- The header and its groups wrap on narrow screens instead of making the page scroll sideways.
