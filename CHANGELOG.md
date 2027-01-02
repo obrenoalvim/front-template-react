@@ -20,3 +20,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A 500, 503 or 429 from the API while renewing the session no longer signs the user out; only 401 and 403 end it.
 - Tabs renew with the refresh token saved in localStorage, so a tab with an old token no longer signs the other tabs out.
 - When the API cannot be reached at start, the app shows an error with a "Try again" button instead of a blank page.
+- The table no longer goes blank when the last row of the last page is deleted; it shows the previous page instead.
+- Sortable table headers announce their sort order to screen readers through `aria-sort`.
