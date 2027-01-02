@@ -42,7 +42,8 @@ export function Table<T extends Record<string, unknown>>({
   }, [rows, sortKey, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
-  const paged = sorted.slice((page - 1) * pageSize, page * pageSize);
+  const currentPage = Math.min(page, totalPages);
+  const paged = sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <div className={cn('w-full', className)}>
@@ -50,7 +51,13 @@ export function Table<T extends Record<string, unknown>>({
         <thead>
           <tr className="border-border border-b">
             {columns.map((col) => (
-              <th key={col.key} className="text-muted-foreground p-2 text-left font-medium">
+              <th
+                key={col.key}
+                className="text-muted-foreground p-2 text-left font-medium"
+                aria-sort={
+                  sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined
+                }
+              >
                 {col.sortable ? (
                   <button
                     type="button"
@@ -58,14 +65,16 @@ export function Table<T extends Record<string, unknown>>({
                     onClick={() => toggleSort(col.key)}
                   >
                     {col.label}
-                    {sortKey === col.key && <span>{sortDir === 'asc' ? '↑' : '↓'}</span>}
+                    {sortKey === col.key && (
+                      <span aria-hidden="true">{sortDir === 'asc' ? '↑' : '↓'}</span>
+                    )}
                   </button>
                 ) : (
                   col.label
                 )}
               </th>
             ))}
-            {rowActions && <th />}
+            {rowActions && <td />}
           </tr>
         </thead>
         <tbody>
@@ -85,22 +94,22 @@ export function Table<T extends Record<string, unknown>>({
       {totalPages > 1 && (
         <div className="mt-3 flex items-center justify-between text-sm">
           <span className="text-muted-foreground">
-            Page {page} of {totalPages}
+            Page {currentPage} of {totalPages}
           </span>
           <div className="flex gap-2">
             <button
               type="button"
               className="border-input rounded-md border px-2 py-1 disabled:opacity-50"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
+              disabled={currentPage <= 1}
+              onClick={() => setPage(currentPage - 1)}
             >
               Prev
             </button>
             <button
               type="button"
               className="border-input rounded-md border px-2 py-1 disabled:opacity-50"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => p + 1)}
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage(currentPage + 1)}
             >
               Next
             </button>
