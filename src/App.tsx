@@ -1,21 +1,28 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { Routes, Route, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { SiteHeader } from './components/site-header';
+import { PageBoundary } from './components/page-boundary';
 import { ProtectedRoute } from './components/protected-route';
 import { useAuthStore } from './store/auth-store';
 import { locales, defaultLocale } from './i18n/config';
 import { localeFromPathname } from './lib/locale';
+import { takePage } from './lib/preload-error';
 import { Home } from './pages/home';
-import { Login } from './pages/login';
-import { Register } from './pages/register';
-import { ForgotPassword } from './pages/forgot-password';
-import { ResetPassword } from './pages/reset-password';
-import { VerifyEmail } from './pages/verify-email';
-import { Account } from './pages/account';
-import { Admin } from './pages/admin';
-import { Notes } from './pages/notes';
-import { NotFound } from './pages/not-found';
+
+function page<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
+  return lazy(() => load().then((m) => ({ default: takePage(m, name, sessionStorage) })));
+}
+
+const Login = page(() => import('./pages/login'), 'Login');
+const Register = page(() => import('./pages/register'), 'Register');
+const ForgotPassword = page(() => import('./pages/forgot-password'), 'ForgotPassword');
+const ResetPassword = page(() => import('./pages/reset-password'), 'ResetPassword');
+const VerifyEmail = page(() => import('./pages/verify-email'), 'VerifyEmail');
+const Account = page(() => import('./pages/account'), 'Account');
+const Admin = page(() => import('./pages/admin'), 'Admin');
+const Notes = page(() => import('./pages/notes'), 'Notes');
+const NotFound = page(() => import('./pages/not-found'), 'NotFound');
 
 function routesFor(prefix: string) {
   return (
@@ -56,11 +63,15 @@ export default function App() {
   return (
     <>
       <SiteHeader />
-      <Routes>
-        {routesFor('')}
-        {locales.filter((l) => l !== defaultLocale).map((l) => routesFor(`/${l}`))}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <PageBoundary path={location.pathname}>
+        <Suspense fallback={null}>
+          <Routes>
+            {routesFor('')}
+            {locales.filter((l) => l !== defaultLocale).map((l) => routesFor(`/${l}`))}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </PageBoundary>
     </>
   );
 }

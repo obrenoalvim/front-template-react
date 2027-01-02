@@ -1,8 +1,4 @@
-import { z } from 'zod';
-
-const schema = z.object({
-  VITE_API_URL: z.url().default('http://localhost:8082'),
-  VITE_SITE_URL: z.url().default('http://localhost:5173'),
-});
-
-export const env = schema.parse(import.meta.env);
+export const env = {
+  VITE_API_URL: import.meta.env.VITE_API_URL,
+  VITE_SITE_URL: import.meta.env.VITE_SITE_URL,
+};

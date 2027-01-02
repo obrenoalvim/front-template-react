@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/auth-store';
 import { localizePath, localeFromPathname } from '../lib/locale';
-import { Button } from './ui';
+import { Button } from './ui/button';
 
 /** The single route guard used by every protected route. Waits for App's boot-time
  * silent refresh (not its own — a second concurrent /auth/refresh call would race the

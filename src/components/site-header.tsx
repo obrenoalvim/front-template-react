@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { LocaleLink } from './locale-link';
 import { LanguageSwitcher } from './language-switcher';
 import { ThemeToggle } from './theme-toggle';
-import { Button, buttonVariants } from './ui';
+import { Button, buttonVariants } from './ui/button';
 import { cn } from '../lib/utils';
 import { useAuthStore } from '../store/auth-store';
 
