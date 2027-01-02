@@ -1,7 +1,12 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { cn } from '../../lib/utils';
 
-type Column = { key: string; label: string; sortable?: boolean };
+type Column = {
+  key: string;
+  label: string;
+  sortable?: boolean;
+  format?: (value: unknown) => string;
+};
 
 export function Table<T extends Record<string, unknown>>({
   columns,
@@ -36,7 +41,12 @@ export function Table<T extends Record<string, unknown>>({
       const av = a[sortKey];
       const bv = b[sortKey];
       if (av === bv) return 0;
-      const result = av! > bv! ? 1 : -1;
+      const result =
+        typeof av === 'string' && typeof bv === 'string'
+          ? av.localeCompare(bv)
+          : av! > bv!
+            ? 1
+            : -1;
       return sortDir === 'asc' ? result : -result;
     });
   }, [rows, sortKey, sortDir]);
@@ -82,7 +92,7 @@ export function Table<T extends Record<string, unknown>>({
             <tr key={i} className="border-border border-b last:border-0">
               {columns.map((col) => (
                 <td key={col.key} className="p-2">
-                  {row[col.key] as string}
+                  {col.format ? col.format(row[col.key]) : (row[col.key] as string)}
                 </td>
               ))}
               {rowActions && <td className="p-2 text-right">{rowActions(row)}</td>}

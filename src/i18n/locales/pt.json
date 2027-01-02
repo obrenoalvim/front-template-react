@@ -77,6 +77,10 @@
   "notes_updated": "Nota atualizada.",
   "notes_deleted": "Nota excluída.",
 
+  "not_found_title": "Página não encontrada",
+  "not_found_description": "O endereço pode estar errado ou a página pode ter mudado de lugar.",
+  "not_found_home": "Voltar ao início",
+
   "validation_required": "Este campo é obrigatório.",
   "validation_email": "Informe um email válido.",
   "validation_min_length": "Deve ter no mínimo {{min}} caracteres.",

@@ -43,6 +43,37 @@ describe('Table', () => {
     expect(header).toHaveAttribute('aria-sort', 'descending');
   });
 
+  it('sorts text with locale rules, so accents and case do not break the order', async () => {
+    const user = userEvent.setup();
+    const words = [{ title: 'Zebra' }, { title: 'abacaxi' }, { title: 'água' }, { title: 'zebra' }];
+    render(<Table columns={columns} rows={words} />);
+    await user.click(screen.getByRole('button', { name: 'Title' }));
+
+    const firstColumn = screen
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => row.querySelector('td')!.textContent);
+    expect(firstColumn).toEqual(['abacaxi', 'água', 'zebra', 'Zebra']);
+  });
+
+  it('sorts dates by their raw value and shows them with the column format', async () => {
+    const user = userEvent.setup();
+    const dateColumns = [
+      {
+        key: 'updatedAt',
+        label: 'Updated',
+        sortable: true,
+        format: (value: unknown) => new Date(value as string).toLocaleDateString('en-US'),
+      },
+    ];
+    const dates = [{ updatedAt: '2026-12-10T10:00:00Z' }, { updatedAt: '2026-12-09T10:00:00Z' }];
+    render(<Table columns={dateColumns} rows={dates} />);
+    await user.click(screen.getByRole('button', { name: 'Updated' }));
+
+    expect(firstDataCell()).toHaveTextContent('12/9/2026');
+    expect(screen.getAllByRole('row')[2].querySelector('td')).toHaveTextContent('12/10/2026');
+  });
+
   it('moves to the last page when rows shrink below the current page', async () => {
     const user = userEvent.setup();
     const fiveRows = [

@@ -4,7 +4,7 @@ import { Navigate, useLocation } from 'react-router';
 import { apiFetch } from '../lib/api-client';
 import { useAuthStore } from '../store/auth-store';
 import { localizePath, localeFromPathname } from '../lib/locale';
-import { Card, CardContent, Table } from '../components/ui';
+import { Button, Card, CardContent, Table } from '../components/ui';
 
 type UserSummary = { id: string; email: string; role: string };
 
@@ -36,6 +36,15 @@ export function Admin() {
         <CardContent className="pt-6">
           {usersQuery.isPending ? (
             <p className="text-muted-foreground text-sm">…</p>
+          ) : usersQuery.isError ? (
+            <div className="flex items-center gap-3">
+              <p role="alert" className="text-destructive text-sm">
+                {t('error_generic')}
+              </p>
+              <Button variant="outline" size="sm" onClick={() => usersQuery.refetch()}>
+                {t('retry')}
+              </Button>
+            </div>
           ) : (
             <Table columns={columns} rows={usersQuery.data ?? []} />
           )}
