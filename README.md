@@ -36,7 +36,7 @@ Production-ready front-end template: Vite + React 19, TypeScript, Tailwind CSS v
 - [react-i18next](https://react.i18next.com): i18n, language switcher in the header
 - Dark mode via a small `useTheme` hook + `localStorage` (no dependency)
 - [sonner](https://sonner.emilkowal.ski): toast notifications for auth/form feedback
-- [Zod](https://zod.dev) v4: validates env vars at startup; also backs every form schema (locale-aware error messages via i18next)
+- [Zod](https://zod.dev) v4: validates env vars when Vite starts or builds (`env.schema.ts`); also backs every form schema (locale-aware error messages via i18next)
 - [react-hook-form](https://react-hook-form.com) + Zod: schema-validated forms across login/register/account/notes
 - `src/lib/api-client.ts`: the **only** thing that talks to back-template-fastapi, with one `ApiError` shape instead of scattered try/catch
 - [zustand](https://zustand.docs.pmnd.rs): auth store (see [Architecture](#architecture-spa--cors-not-a-bff) for what's persisted and why)
@@ -114,7 +114,7 @@ See `.env.example` for the full, commented list.
 | `VITE_SITE_URL`                              | no          | This app's own public URL, for canonical links and OG tags. Default `http://localhost:5173`                                 |
 | `DOCKER_VITE_API_URL`/`DOCKER_VITE_SITE_URL` | Docker only | Baked into the JS bundle at **image build time** (Vite env vars can't change after the image exists)                        |
 
-`src/lib/env.ts` validates `VITE_API_URL`/`VITE_SITE_URL` with Zod on import.
+`env.schema.ts` validates `VITE_API_URL`/`VITE_SITE_URL` with Zod when `vite`, `vite build` or the tests load `vite.config.ts`; `src/lib/env.ts` only exposes the values.
 
 ## Auth
 

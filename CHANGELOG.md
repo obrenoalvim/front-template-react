@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Pages other than the home page load on demand, and Zod is no longer part of the first download. If a page file fails to load, an error with a "Try again" button shows below the header.
+
 ### Security
 
 - `redirectTo` on the login page only accepts paths of the app itself; `//other-site.com` is ignored.

@@ -36,7 +36,7 @@ Template de front-end pronto para produção: Vite + React 19, TypeScript, Tailw
 - [react-i18next](https://react.i18next.com): i18n, seletor de idioma no header
 - Dark mode via um hook `useTheme` pequeno + `localStorage` (sem dependência)
 - [sonner](https://sonner.emilkowal.ski): notificações toast pra feedback de auth/formulários
-- [Zod](https://zod.dev) v4: valida variáveis de ambiente na inicialização; também sustenta todo schema de formulário (mensagens de erro traduzidas via i18next)
+- [Zod](https://zod.dev) v4: valida variáveis de ambiente quando o Vite sobe ou builda (`env.schema.ts`); também sustenta todo schema de formulário (mensagens de erro traduzidas via i18next)
 - [react-hook-form](https://react-hook-form.com) + Zod: formulários validados por schema em login/registro/conta/notas
 - `src/lib/api-client.ts`: o **único** ponto que fala com o back-template-fastapi, com um único formato de `ApiError` em vez de try/catch espalhado
 - [zustand](https://zustand.docs.pmnd.rs): store de auth (ver [Arquitetura](#arquitetura-spa--cors-não-um-bff) pro que é persistido e por quê)
@@ -114,7 +114,7 @@ Veja `.env.example` pra lista completa e comentada.
 | `VITE_SITE_URL`                              | não         | URL pública deste app, usada em links canonical e tags OG. Padrão `http://localhost:5173`                           |
 | `DOCKER_VITE_API_URL`/`DOCKER_VITE_SITE_URL` | só Docker   | Embutidas no bundle JS no momento do **build da imagem** (variáveis do Vite não mudam depois que a imagem existe)   |
 
-`src/lib/env.ts` valida `VITE_API_URL`/`VITE_SITE_URL` com Zod na importação.
+`env.schema.ts` valida `VITE_API_URL`/`VITE_SITE_URL` com Zod quando o `vite`, o `vite build` ou os testes carregam o `vite.config.ts`; `src/lib/env.ts` só expõe os valores.
 
 ## Auth
 
